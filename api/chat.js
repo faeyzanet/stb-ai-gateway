@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (!key) return res.status(500).json({ error: "GEMINI_API_KEY belum diisi di Vercel" });
 
   const { pesan = "", konteks = {}, mode = "hemat" } = req.body || {};
-  const model = mode === "pintar" ? "gemini-2.5-flash" : "gemini-2.5-flash-lite";
+  const model = mode === "pintar" ? "gemini-3.8-flash" : "gemini-3.5-flash-lite";
 
   const r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
