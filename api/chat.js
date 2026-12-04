@@ -11,7 +11,18 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Pakai POST" });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "GEMINI_API_KEY belum diisi di Vercel" });
+const allowedRaw = process.env.ALLOWED_HFZ_IDS || "";
+  const allowedIds = allowedRaw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
+  const body = req.body || {};
+  const hfzId = String(body.hfz_id || req.headers["x-hfz-id"] || "").trim();
+
+  if (allowedIds.length > 0 && !allowedIds.includes(hfzId)) {
+    return res.status(403).json({ error: "Perangkat HFZ tidak terdaftar" });
+  }
   const { pesan = "", konteks = {}, mode = "hemat" } = req.body || {};
   const model = mode === "pintar" ? "gemini-3.8-flash" : "gemini-3.5-flash-lite";
 
